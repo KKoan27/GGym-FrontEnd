@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:project/models/exercicio.dart';
 import 'package:project/models/treino.dart';
@@ -54,6 +53,7 @@ class TreinoService {
       return {
         'id': item.exercicio.id,
         'nome': item.exercicio.nome,
+        'serie': item.serie.value,
         'repeticoes': item.repeticoes.value,
         'intervalo': item.intervalo.value,
       };
@@ -91,7 +91,20 @@ class TreinoService {
   editarTreino() async {}
 
   deletarTreino(Treino treino) async {
+    final user = await UserModel.loadFromPrefs();
+    final userId = user?.id ?? '';
+    final token = user?.token ?? '';
 
-    treino.Jso
+    final uri = Uri.parse(
+      _baseUrl,
+    ).replace(queryParameters: {'userid': userId});
+    http.delete(
+      uri,
+      headers: {
+        if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json; charset=UTF-8',
+      },
+      body: jsonEncode({"nomeTreino"}),
+    );
   }
 }

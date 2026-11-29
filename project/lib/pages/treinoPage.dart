@@ -136,7 +136,7 @@ class _TreinoPageState extends State<TreinoPage> {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              '${treino.exercicios.length} exercícios',
+                              '${treino.exercicios!.length} exercícios',
                               style: const TextStyle(
                                 color: Color(0xFFD4D4D4),
                                 fontSize: 12,
@@ -174,6 +174,7 @@ class _TreinoPageState extends State<TreinoPage> {
                       ),
                       PopupMenuItem<String>(
                         value: 'deletar',
+                        onTap: _treinoService.deletarTreino(treino),
                         child: Row(
                           children: [
                             Icon(Icons.delete, color: Colors.red, size: 20),
@@ -184,7 +185,6 @@ class _TreinoPageState extends State<TreinoPage> {
                             ),
                           ],
                         ),
-                        onTap: _treinoService.deletarTreino(treino),
                       ),
                     ],
                   ),

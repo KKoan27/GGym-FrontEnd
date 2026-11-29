@@ -4,31 +4,39 @@ import 'exercicio.dart';
 
 List<Treino> treinoFromJson(String str) {
   final decoded = json.decode(str);
-  final List<dynamic> treinosJson;
 
-  if (decoded is List) {
-    treinosJson = decoded;
-  } else if (decoded is Map<String, dynamic>) {
-    final bodyData = decoded['body'];
-    final response = decoded['response'];
+  if (decoded is Map<String, dynamic>) {
+    dynamic bodyData = decoded['body'];
 
     if (bodyData is List) {
-      treinosJson = bodyData;
-    } else if (response is List) {
-      treinosJson = response;
-    } else {
-      return [];
+      return List<Treino>.from(
+        bodyData.map((item) => Treino.fromJson(item as Map<String, dynamic>)),
+      );
     }
-  } else {
-    return [];
+
+    if (decoded.containsKey('response')) {
+      final response = decoded['response'];
+      if (response is List) {
+        return List<Treino>.from(
+          response.map((item) => Treino.fromJson(item as Map<String, dynamic>)),
+        );
+      }
+    }
+
+    throw Exception("Não encontrou nenhuma chave correspondente aos valores");
   }
 
-  return treinosJson
-      .map((item) => Treino.fromJson(item as Map<String, dynamic>))
-      .toList();
+  if (decoded is List) {
+    return List<Treino>.from(
+      decoded.map((item) => Treino.fromJson(item as Map<String, dynamic>)),
+    );
+  }
+
+  return [];
 }
 
 class Treino {
+  final String? idTreino;
   final String nomeTreino;
   final String userId;
   final List<Exercicio> exercicios;
@@ -36,8 +44,11 @@ class Treino {
   Treino({
     required this.nomeTreino,
     required this.userId,
-    required this.exercicios,
-  });
+    this.exercicios = const [],
+  }) : idTreino = "";
+
+  // Treino.delete({required this.nomeTreino, required this.userId})
+  //   : exercicios = null;
 
   factory Treino.fromJson(Map<String, dynamic> json) {
     final exerciciosRaw = json['exercicios'] as List? ?? [];

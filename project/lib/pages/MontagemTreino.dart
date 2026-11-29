@@ -394,6 +394,13 @@ class MontagemTreinoState extends State<MontagemTreino> {
                     children: [
                       Expanded(
                         child: _controleMetrica(
+                          titulo: 'SÉRIES',
+                          valor: item.serie,
+                        ),
+                      ),
+
+                      Expanded(
+                        child: _controleMetrica(
                           titulo: 'REPETIÇÕES',
                           valor: item.repeticoes,
                         ),
