@@ -97,14 +97,14 @@ class TreinoService {
 
     final uri = Uri.parse(
       _baseUrl,
-    ).replace(queryParameters: {'userid': userId});
+    ).replace(queryParameters: {'treinoId': treino.idTreino});
     http.delete(
       uri,
       headers: {
         if (token.isNotEmpty) 'Authorization': 'Bearer $token',
         'Content-Type': 'application/json; charset=UTF-8',
       },
-      body: jsonEncode({"nomeTreino"}),
+      body: jsonEncode({"nomeTreino": treino.nomeTreino}),
     );
   }
 }

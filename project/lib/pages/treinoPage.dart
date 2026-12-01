@@ -174,7 +174,11 @@ class _TreinoPageState extends State<TreinoPage> {
                       ),
                       PopupMenuItem<String>(
                         value: 'deletar',
-                        onTap: _treinoService.deletarTreino(treino),
+                        onTap: () {
+                          _treinoService.deletarTreino(treino);
+                          _loadTreinos();
+                          setState(() {});
+                        },
                         child: Row(
                           children: [
                             Icon(Icons.delete, color: Colors.red, size: 20),
