@@ -42,18 +42,19 @@ class Treino {
   final List<Exercicio> exercicios;
 
   Treino({
+    required this.idTreino,
     required this.nomeTreino,
     required this.userId,
     this.exercicios = const [],
-  }) : idTreino = "";
+  });
 
-  // Treino.delete({required this.nomeTreino, required this.userId})
-  //   : exercicios = null;
+  // PENDENTE CRIAR UMA FACTORY PARA INSERÇÃO DE TREINO
 
   factory Treino.fromJson(Map<String, dynamic> json) {
     final exerciciosRaw = json['exercicios'] as List? ?? [];
 
     return Treino(
+      idTreino: json['treinoId']?.toString(),
       nomeTreino: json['nomeTreino']?.toString() ?? 'Treino sem nome',
       userId: json['userId']?.toString() ?? '',
       exercicios: exerciciosRaw
