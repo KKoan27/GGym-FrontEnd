@@ -9,9 +9,6 @@ class NovaSenhaPage extends StatefulWidget {
 }
 
 class _NovaSenhaPageState extends State<NovaSenhaPage> {
-  final _senhaController = TextEditingController();
-  final _confirmaController = TextEditingController();
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -31,55 +28,6 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
               errorBuilder: (_, __, ___) => const SizedBox(),
             ),
             const SizedBox(height: 40),
-            const Text(
-              "Crie uma nova senha",
-              style: TextStyle(color: Colors.white, fontSize: 22),
-            ),
-            const SizedBox(height: 30),
-
-            TextField(
-              controller: _senhaController,
-              obscureText: true,
-              decoration: const InputDecoration(
-                labelText: "Nova Senha",
-                prefixIcon: Icon(Icons.lock, color: Color(0xFFE50000)),
-              ),
-            ),
-            const SizedBox(height: 20),
-            TextField(
-              controller: _confirmaController,
-              obscureText: true,
-              decoration: const InputDecoration(
-                labelText: "Confirmar Senha",
-                prefixIcon: Icon(Icons.lock_outline, color: Color(0xFFE50000)),
-              ),
-            ),
-            const SizedBox(height: 40),
-
-            ElevatedButton(
-              onPressed: () {
-                // Simula redefinição e volta pro Login
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (context) => const LoginScreen()),
-                  (route) => false,
-                );
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text("Senha alterada com sucesso!")),
-                );
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFE50000),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(30),
-                ),
-                minimumSize: const Size(double.infinity, 50),
-              ),
-              child: const Text(
-                "Redefinir Senha",
-                style: TextStyle(color: Colors.white, fontSize: 18),
-              ),
-            ),
           ],
         ),
       ),

@@ -35,7 +35,7 @@ class _CadastroPageState extends State<CadastroPage> {
       });
       // Aqui você conectaria com o backend
       // print("Cadastrando: ${_nomeController.text}, ${_emailController.text}");
-      register({
+      UserServiceClient.register({
         'nome': _nomeController.text,
         'email': _emailController.text,
         'senha': _senhaController.text,

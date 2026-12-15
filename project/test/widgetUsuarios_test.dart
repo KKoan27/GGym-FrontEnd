@@ -48,6 +48,53 @@ void main() {
       final mockUsuariosService = MockUsuariosService(
         statusCode: 200,
         responseBody: jsonEncode({
+          'response': {
+            'id': 'usuario-1',
+            'nome': 'Usuario Teste',
+            'email': 'usuario@exemplo.com',
+            'altura': 1.75,
+            'peso': 70,
+          },
+          'token': 'token-de-teste',
+        }),
+      );
+
+      await http.runWithClient(() async {
+        await abrirLogin(tester);
+        await tester.enterText(
+          find.byType(TextField).first,
+          'usuario@exemplo.com',
+        );
+        await tester.enterText(find.byType(TextField).last, 'senha-valida');
+        await tester.tap(find.text('Entrar'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(HomePage), findsOneWidget);
+        final user = await UserModel.loadFromPrefs();
+        expect(user?.username, 'Usuario Teste');
+        expect(user?.tokenJWT, 'token-de-teste');
+      }, mockUsuariosService.createClient);
+
+      final request = mockUsuariosService.requests.firstWhere(
+        (request) => request.method == 'POST',
+      );
+      expect(
+        request.url.toString(),
+        'https://ggym-backend.onrender.com/user/auth',
+      );
+      expect(jsonDecode(request.body), {
+        'email': 'usuario@exemplo.com',
+        'senha': 'senha-valida',
+      });
+    });
+
+    testWidgets('aceita a resposta de login envelopada em body', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      final mockUsuariosService = MockUsuariosService(
+        statusCode: 200,
+        responseBody: jsonEncode({
           'body': {
             'response': {
               'id': 'usuario-1',
@@ -74,20 +121,8 @@ void main() {
         expect(find.byType(HomePage), findsOneWidget);
         final user = await UserModel.loadFromPrefs();
         expect(user?.username, 'Usuario Teste');
-        expect(user?.token, 'token-de-teste');
+        expect(user?.tokenJWT, 'token-de-teste');
       }, mockUsuariosService.createClient);
-
-      final request = mockUsuariosService.requests.firstWhere(
-        (request) => request.method == 'POST',
-      );
-      expect(
-        request.url.toString(),
-        'https://ggym-backend.onrender.com/user/auth',
-      );
-      expect(jsonDecode(request.body), {
-        'email': 'usuario@exemplo.com',
-        'senha': 'senha-valida',
-      });
     });
 
     testWidgets('exibe erro para credenciais não autorizadas', (tester) async {

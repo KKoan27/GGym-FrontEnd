@@ -10,7 +10,7 @@ class TreinoService {
   Future<List<Treino>> fetchTreinos() async {
     final user = await UserModel.loadFromPrefs();
     final userId = user?.id ?? '';
-    final token = user?.token ?? '';
+    final tokenJWT = user?.tokenJWT ?? '';
 
     if (userId.isEmpty) {
       return [];
@@ -23,7 +23,7 @@ class TreinoService {
     final response = await http.get(
       uri,
       headers: {
-        if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+        if (tokenJWT.isNotEmpty) 'Authorization': 'Bearer $tokenJWT',
         'Content-Type': 'application/json',
       },
     );
@@ -42,7 +42,7 @@ class TreinoService {
   }) async {
     final user = await UserModel.loadFromPrefs();
     final userId = user?.id ?? '';
-    final token = user?.token ?? '';
+    final tokenJWT = user?.tokenJWT ?? '';
 
     if (userId.isEmpty) {
       throw Exception('Usuário não autenticado');
@@ -70,7 +70,7 @@ class TreinoService {
       final response = await http.post(
         Uri.parse(_baseUrl),
         headers: {
-          if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+          if (tokenJWT.isNotEmpty) 'Authorization': 'Bearer $tokenJWT',
           'Content-Type': 'application/json; charset=UTF-8',
         },
         body: jsonEncode(requestBody),
@@ -93,7 +93,7 @@ class TreinoService {
   deletarTreino(Treino treino) async {
     final user = await UserModel.loadFromPrefs();
     final userId = user?.id ?? '';
-    final token = user?.token ?? '';
+    final tokenJWT = user?.tokenJWT ?? '';
 
     final uri = Uri.parse(
       _baseUrl,
@@ -101,7 +101,7 @@ class TreinoService {
     http.delete(
       uri,
       headers: {
-        if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+        if (tokenJWT.isNotEmpty) 'Authorization': 'Bearer $tokenJWT',
         'Content-Type': 'application/json; charset=UTF-8',
       },
       body: jsonEncode({"nomeTreino"}),

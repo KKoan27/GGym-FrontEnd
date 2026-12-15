@@ -85,6 +85,7 @@ class _PerfilPageState extends State<PerfilPage> {
         id: widget.user.id,
         username: widget.user.username,
         email: widget.user.email,
+        tokenJWT: widget.user.tokenJWT,
         altura: alturaMetros,
         peso: novoPeso,
       );
