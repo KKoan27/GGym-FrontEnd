@@ -7,7 +7,7 @@ class ExercicioService {
 
   Future<List<Exercicio>> fetchExercicios({String query = ''}) async {
     final user = await UserModel.loadFromPrefs();
-    final token = user?.token ?? '';
+    final tokenJWT = user?.tokenJWT ?? '';
 
     //Replace serve para quando tiver search
     final uri = Uri.parse(_baseUrl).replace(
@@ -17,7 +17,7 @@ class ExercicioService {
     final response = await http.get(
       uri,
       headers: {
-        if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+        if (tokenJWT.isNotEmpty) 'Authorization': 'Bearer $tokenJWT',
         'Content-Type': 'application/json',
       },
     );

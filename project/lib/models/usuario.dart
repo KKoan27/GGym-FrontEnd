@@ -5,7 +5,7 @@ class UserModel {
   final String id;
   final String username;
   final String email;
-  final String? token;
+  final String? tokenJWT;
   final double altura;
   final double peso;
 
@@ -13,33 +13,30 @@ class UserModel {
     required this.id,
     required this.username,
     required this.email,
-    this.token,
+    this.tokenJWT,
     required this.altura,
     required this.peso,
   });
 
-  factory UserModel.fromJson(Map<String, dynamic> json, {String? token}) {
+  factory UserModel.fromJson(Map<String, dynamic> json, {String? tokenJWT}) {
     return UserModel(
       id: json['id']?.toString() ?? '',
-      username:
-          json['nome']?.toString() ??
-          json['username']?.toString() ??
-          '',
+      username: json['nome']?.toString() ?? json['username']?.toString() ?? '',
       email: json['email']?.toString() ?? '',
-      token: token ?? json['token']?.toString(),
+      tokenJWT: tokenJWT ?? json['token']?.toString(),
       altura: ((json['altura'] ?? 0) as num).toDouble(),
       peso: ((json['peso'] ?? 0) as num).toDouble(),
     );
   }
 
-  Map<String, dynamic> toJson({bool includeToken = false}) {
+  Map<String, dynamic> toJson({bool includeTokenJWT = false}) {
     return {
       'id': id,
       'nome': username,
       'email': email,
       'altura': altura,
       'peso': peso,
-      if (includeToken) 'token': token ?? '',
+      if (includeTokenJWT) 'token': tokenJWT ?? '',
     };
   }
 
@@ -47,8 +44,8 @@ class UserModel {
     final prefs = await SharedPreferences.getInstance();
 
     await prefs.setString('currentUser', jsonEncode(toJson()));
-    await prefs.setString('auth_token', token ?? '');
-    await prefs.setBool('isLoggedIn', token != null && token!.isNotEmpty);
+    await prefs.setString('auth_token', tokenJWT ?? '');
+    await prefs.setBool('isLoggedIn', tokenJWT != null && tokenJWT!.isNotEmpty);
   }
 
   static Future<UserModel?> loadFromPrefs() async {
@@ -60,9 +57,11 @@ class UserModel {
     }
 
     final decoded = jsonDecode(userJson);
-    final token = prefs.getString('auth_token');
+    final tokenJWT = prefs.getString('auth_token');
 
-    return UserModel.fromJson(decoded, token: token ?? decoded['token']?.toString());
+    return UserModel.fromJson(
+      decoded,
+      tokenJWT: tokenJWT ?? decoded['token']?.toString(),
+    );
   }
 }
-

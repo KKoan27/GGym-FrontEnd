@@ -28,6 +28,12 @@ class AdicionaExercicioState extends State<AdicionaExercicio> {
             onChanged: (texto) => setState(() {
               search = texto;
             }),
+            decoration: InputDecoration(
+              label: Text(
+                "Procure um exercicio para inserir na lista",
+                style: TextStyle(color: Colors.grey),
+              ),
+            ),
           ),
           Expanded(
             child: FutureBuilder(

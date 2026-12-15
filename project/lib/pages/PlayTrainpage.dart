@@ -8,7 +8,7 @@ import 'package:project/pages/detalheExerciciosPage.dart';
 class Playtrainpage extends StatefulWidget {
   // A lista de Exercicios com repetições e intervalo
   final Treino treino;
-  Playtrainpage({super.key, required this.treino});
+  const Playtrainpage({super.key, required this.treino});
   @override
   State<Playtrainpage> createState() => PlaytrainpageState();
 }
@@ -28,7 +28,10 @@ class PlaytrainpageState extends State<Playtrainpage> {
     super.initState();
     _seriesConcluidasPorExercicio = List.generate(
       widget.treino.exercicios.length,
-      (index) => [false, false, false],
+      (index) {
+        final quantidade = widget.treino.exercicios[index].serie ?? 3;
+        return List<bool>.filled(quantidade > 0 ? quantidade : 1, false);
+      },
     );
     _pageViewController = PageController(initialPage: 0);
     _tempoRestante = ValueNotifier<int>(0);
@@ -253,7 +256,11 @@ class PlaytrainpageState extends State<Playtrainpage> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    for (int serie = 1; serie <= 3; serie++)
+                    for (
+                      int serie = 1;
+                      serie <= (_seriesConcluidasPorExercicio[index].length);
+                      serie++
+                    )
                       Container(
                         margin: const EdgeInsets.only(bottom: 12),
                         padding: const EdgeInsets.symmetric(
@@ -359,11 +366,17 @@ class PlaytrainpageState extends State<Playtrainpage> {
                             widget.treino.exercicios.length - 1) {
                           upPage();
                         } else {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text("Treino concluido")),
+                          if (!mounted) return;
+                          final scaffoldMessenger = ScaffoldMessenger.of(
+                            context,
+                          );
+                          final navigator = Navigator.of(context);
+                          scaffoldMessenger.showSnackBar(
+                            const SnackBar(content: Text("Treino concluido")),
                           );
                           await Future.delayed(const Duration(seconds: 2));
-                          Navigator.pop(context);
+                          if (!mounted) return;
+                          navigator.pop();
                         }
                       }
                     : null,

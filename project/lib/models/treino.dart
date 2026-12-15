@@ -23,7 +23,7 @@ List<Treino> treinoFromJson(String str) {
       }
     }
 
-    return [];
+    throw Exception("Não encontrou nenhuma chave correspondente aos valores");
   }
 
   if (decoded is List) {
@@ -36,20 +36,25 @@ List<Treino> treinoFromJson(String str) {
 }
 
 class Treino {
+  final String? idTreino;
   final String nomeTreino;
   final String userId;
   final List<Exercicio> exercicios;
 
   Treino({
+    required this.idTreino,
     required this.nomeTreino,
     required this.userId,
-    required this.exercicios,
+    this.exercicios = const [],
   });
+
+  // PENDENTE CRIAR UMA FACTORY PARA INSERÇÃO DE TREINO
 
   factory Treino.fromJson(Map<String, dynamic> json) {
     final exerciciosRaw = json['exercicios'] as List? ?? [];
 
     return Treino(
+      idTreino: json['treinoId']?.toString(),
       nomeTreino: json['nomeTreino']?.toString() ?? 'Treino sem nome',
       userId: json['userId']?.toString() ?? '',
       exercicios: exerciciosRaw

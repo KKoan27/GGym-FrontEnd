@@ -36,7 +36,7 @@ class _LoginScreenState extends State<LoginScreen> {
     // A função 'login' (importada de login_service.dart) já cuida
     // da chamada HTTP, dos SnackBar de erro e de salvar em SharedPreferences.
     UserModel? user = await UserServiceClient(
-      "https://ggym-backend.onrender.com/user/auth",
+      "https://ggym-backend.onrender.com",
     ).login(_emailController.text, _senhaController.text, context);
 
     setState(() {

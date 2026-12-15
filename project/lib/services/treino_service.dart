@@ -10,22 +10,20 @@ class TreinoService {
   Future<List<Treino>> fetchTreinos() async {
     final user = await UserModel.loadFromPrefs();
     final userId = user?.id ?? '';
-    final token = user?.token ?? '';
+    final tokenJWT = user?.tokenJWT ?? '';
 
     if (userId.isEmpty) {
       return [];
     }
 
-    final uri = Uri.parse(_baseUrl).replace(
-      queryParameters: {
-        'userid': userId,
-      },
-    );
+    final uri = Uri.parse(
+      _baseUrl,
+    ).replace(queryParameters: {'userid': userId});
 
     final response = await http.get(
       uri,
       headers: {
-        if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+        if (tokenJWT.isNotEmpty) 'Authorization': 'Bearer $tokenJWT',
         'Content-Type': 'application/json',
       },
     );
@@ -44,7 +42,7 @@ class TreinoService {
   }) async {
     final user = await UserModel.loadFromPrefs();
     final userId = user?.id ?? '';
-    final token = user?.token ?? '';
+    final tokenJWT = user?.tokenJWT ?? '';
 
     if (userId.isEmpty) {
       throw Exception('Usuário não autenticado');
@@ -55,6 +53,7 @@ class TreinoService {
       return {
         'id': item.exercicio.id,
         'nome': item.exercicio.nome,
+        'serie': item.serie.value,
         'repeticoes': item.repeticoes.value,
         'intervalo': item.intervalo.value,
       };
@@ -71,7 +70,7 @@ class TreinoService {
       final response = await http.post(
         Uri.parse(_baseUrl),
         headers: {
-          if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+          if (tokenJWT.isNotEmpty) 'Authorization': 'Bearer $tokenJWT',
           'Content-Type': 'application/json; charset=UTF-8',
         },
         body: jsonEncode(requestBody),
@@ -87,5 +86,25 @@ class TreinoService {
     } catch (e) {
       rethrow;
     }
+  }
+
+  editarTreino() async {}
+
+  deletarTreino(Treino treino) async {
+    final user = await UserModel.loadFromPrefs();
+    final userId = user?.id ?? '';
+    final tokenJWT = user?.tokenJWT ?? '';
+
+    final uri = Uri.parse(
+      _baseUrl,
+    ).replace(queryParameters: {'treinoId': treino.idTreino});
+    http.delete(
+      uri,
+      headers: {
+        if (tokenJWT.isNotEmpty) 'Authorization': 'Bearer $tokenJWT',
+        'Content-Type': 'application/json; charset=UTF-8',
+      },
+      body: jsonEncode({"nomeTreino": treino.nomeTreino}),
+    );
   }
 }

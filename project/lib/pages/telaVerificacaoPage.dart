@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
-import 'novaSenhaPage.dart'; // Próximo passo do fluxo
+import 'package:project/pages/loginPage.dart';
+import 'package:project/services/user_service.dart';
 
 class TelaVerificacao extends StatefulWidget {
-  const TelaVerificacao({super.key});
+  const TelaVerificacao({super.key, required this.userEmail});
+
+  final String userEmail;
 
   @override
   State<TelaVerificacao> createState() => _VerificationCodeScreenState();
@@ -11,23 +14,98 @@ class TelaVerificacao extends StatefulWidget {
 class _VerificationCodeScreenState extends State<TelaVerificacao> {
   late List<FocusNode> _focusNodes;
   late List<TextEditingController> _controllers;
+  final _senhaController = TextEditingController();
+  final _confirmaController = TextEditingController();
+  final UserServiceClient _userService = UserServiceClient(
+    'https://ggym-backend.onrender.com',
+  );
+  bool _isLoading = false;
+  bool _isResending = false;
 
   @override
   void initState() {
     super.initState();
-    _focusNodes = List.generate(4, (index) => FocusNode());
-    _controllers = List.generate(4, (index) => TextEditingController());
+    _focusNodes = List.generate(6, (index) => FocusNode());
+    _controllers = List.generate(6, (index) => TextEditingController());
   }
 
   @override
   void dispose() {
-    for (var node in _focusNodes) node.dispose();
-    for (var controller in _controllers) controller.dispose();
+    for (var node in _focusNodes) {
+      node.dispose();
+    }
+    for (var controller in _controllers) {
+      controller.dispose();
+    }
+    _senhaController.dispose();
+    _confirmaController.dispose();
     super.dispose();
   }
 
+  Future<void> _reenviarCodigo() async {
+    setState(() => _isResending = true);
+    try {
+      await _userService.gerarTokenRecoveryPass(widget.userEmail);
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Código reenviado!")));
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Não foi possível reenviar o código: $error")),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isResending = false);
+      }
+    }
+  }
+
+  Future<void> _redefinirSenha() async {
+    final code = _controllers.map((controller) => controller.text).join();
+    final newPassword = _senhaController.text;
+
+    if (code.length != 6 || int.tryParse(code) == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Digite o código de seis dígitos.")),
+      );
+      return;
+    }
+    if (newPassword.isEmpty || newPassword != _confirmaController.text) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("As senhas não coincidem.")));
+      return;
+    }
+
+    setState(() => _isLoading = true);
+    try {
+      await _userService.consumirToken(int.parse(code), newPassword);
+      if (!mounted) return;
+
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (context) => const LoginScreen()),
+        (route) => false,
+      );
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Senha alterada com sucesso.")),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Não foi possível redefinir a senha: $error")),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
   void _nextField(String value, int index) {
-    if (value.length == 1 && index < 3) {
+    if (value.length == 1 && index < 5) {
       _focusNodes[index + 1].requestFocus();
     }
     if (value.isEmpty && index > 0) {
@@ -53,7 +131,7 @@ class _VerificationCodeScreenState extends State<TelaVerificacao> {
                 ),
                 const SizedBox(height: 40),
                 const Text(
-                  'Insira o código de\nverificação:',
+                  'Insira o código de verificação:',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 24,
@@ -66,7 +144,7 @@ class _VerificationCodeScreenState extends State<TelaVerificacao> {
                 // Campos de Código
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: List.generate(4, (index) {
+                  children: List.generate(6, (index) {
                     return SizedBox(
                       width: 60,
                       child: TextField(
@@ -106,13 +184,9 @@ class _VerificationCodeScreenState extends State<TelaVerificacao> {
                 const SizedBox(height: 30),
 
                 GestureDetector(
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text("Código reenviado!")),
-                    );
-                  },
-                  child: const Text(
-                    'Reenviar código',
+                  onTap: _isResending ? null : _reenviarCodigo,
+                  child: Text(
+                    _isResending ? 'Reenviando...' : 'Reenviar código',
                     style: TextStyle(
                       color: Colors.white54,
                       decoration: TextDecoration.underline,
@@ -122,19 +196,36 @@ class _VerificationCodeScreenState extends State<TelaVerificacao> {
                 ),
 
                 const SizedBox(height: 60),
+                const Text(
+                  "Crie uma nova senha",
+                  style: TextStyle(color: Colors.white, fontSize: 22),
+                ),
+                const SizedBox(height: 30),
+
+                TextField(
+                  controller: _senhaController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: "Nova Senha",
+                    prefixIcon: Icon(Icons.lock, color: Color(0xFFE50000)),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                TextField(
+                  controller: _confirmaController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: "Confirmar Senha",
+                    prefixIcon: Icon(
+                      Icons.lock_outline,
+                      color: Color(0xFFE50000),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 40),
 
                 ElevatedButton(
-                  onPressed: () {
-                    String code = _controllers.map((c) => c.text).join();
-                    print("Código digitado: $code");
-                    // Vai para a tela de criar nova senha
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const NovaSenhaPage(),
-                      ),
-                    );
-                  },
+                  onPressed: _isLoading ? null : _redefinirSenha,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFE50000),
                     shape: RoundedRectangleBorder(
@@ -142,14 +233,12 @@ class _VerificationCodeScreenState extends State<TelaVerificacao> {
                     ),
                     minimumSize: const Size(double.infinity, 50),
                   ),
-                  child: const Text(
-                    'Validar',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
+                  child: _isLoading
+                      ? const CircularProgressIndicator(color: Colors.white)
+                      : const Text(
+                          "Redefinir Senha",
+                          style: TextStyle(color: Colors.white, fontSize: 18),
+                        ),
                 ),
               ],
             ),

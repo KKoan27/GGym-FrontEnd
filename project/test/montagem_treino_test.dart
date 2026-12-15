@@ -5,7 +5,7 @@ import 'package:project/models/usuario.dart';
 import 'package:project/pages/MontagemTreino.dart';
 
 void main() {
-  testWidgets('exibe e ajusta apenas repetições e intervalo', (tester) async {
+  testWidgets('exibe e ajusta séries, repetições e intervalo', (tester) async {
     final key = GlobalKey<MontagemTreinoState>();
     final user = UserModel(
       id: 'usuario-teste',
@@ -32,6 +32,7 @@ void main() {
         ),
         repeticoesInicial: 8,
         intervaloInicial: 2,
+        serieInicial: 3,
       ),
     ];
     await tester.pumpWidget(
@@ -43,9 +44,9 @@ void main() {
 
     expect(find.text('REPETIÇÕES'), findsOneWidget);
     expect(find.text('INTERVALO (MIN)'), findsOneWidget);
-    expect(find.text('SÉRIES'), findsNothing);
+    expect(find.text('SÉRIES'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.add).first);
+    await tester.tap(find.byIcon(Icons.add).at(1));
     await tester.pump();
 
     expect(find.text('9'), findsOneWidget);
